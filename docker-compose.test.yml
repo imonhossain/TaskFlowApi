@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  taskflow-test-database:
+    container_name: taskflow-test-database
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: taskflow_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - '5433:5432'
+    volumes:
+      - taskflow-test-db-data:/var/lib/postgresql/data
+
+volumes:
+  taskflow-test-db-data:
+    driver: local
