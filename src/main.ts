@@ -21,6 +21,7 @@ async function bootstrap() {
     .addTag('auth')
     .addTag('users')
     .addTag('tasks')
+    .addTag('analytics')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
