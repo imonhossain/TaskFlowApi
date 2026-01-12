@@ -10,10 +10,9 @@ import {
 } from 'typeorm';
 import { TaskStatus, TaskPriority } from '../common/enums';
 import { User } from '../users/user.entity';
-import { Project } from '../projects/project.entity';
 
 @Entity('tasks')
-@Index('idx_task_position', ['projectId', 'status', 'position'])
+@Index('idx_task_position', ['creatorId', 'status', 'position'])
 export class Task {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -39,10 +38,6 @@ export class Task {
   })
   priority: TaskPriority;
 
-  @Index('idx_task_project')
-  @Column({ type: 'uuid', nullable: true })
-  projectId: string;
-
   @Index('idx_task_assignee')
   @Column({ type: 'uuid', nullable: true })
   assigneeId: string | null;
@@ -61,13 +56,6 @@ export class Task {
 
   @UpdateDateColumn()
   updatedAt: Date;
-
-  @ManyToOne(() => Project, (project) => project.tasks, {
-    onDelete: 'CASCADE',
-    nullable: true,
-  })
-  @JoinColumn({ name: 'projectId' })
-  project: Project;
 
   @ManyToOne(() => User, (user) => user.assignedTasks, {
     onDelete: 'SET NULL',

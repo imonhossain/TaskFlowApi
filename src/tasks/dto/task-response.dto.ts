@@ -35,12 +35,6 @@ export class TaskResponseDto {
   })
   priority: TaskPriority;
 
-  @ApiProperty({
-    description: 'Project ID',
-    example: '550e8400-e29b-41d4-a716-446655440000',
-  })
-  projectId: string;
-
   @ApiPropertyOptional({
     description: 'Assignee user ID',
     example: '550e8400-e29b-41d4-a716-446655440000',

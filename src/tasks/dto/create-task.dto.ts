@@ -31,11 +31,6 @@ export class CreateTaskDto {
   @IsEnum(TaskPriority)
   priority?: TaskPriority;
 
-  @ApiProperty({ description: 'The project ID' })
-  @IsNotEmpty()
-  @IsUUID()
-  projectId: string;
-
   @ApiPropertyOptional({ description: 'The assignee user ID' })
   @IsOptional()
   @IsUUID()
@@ -45,7 +40,4 @@ export class CreateTaskDto {
   @IsOptional()
   @IsDateString()
   dueDate?: string;
-
-  // Internal field - set by controller
-  creatorId?: string;
 }

@@ -9,9 +9,6 @@ import {
 } from 'typeorm';
 import { UserRole } from '../common/enums';
 import { Task } from '../tasks/task.entity';
-import { Project } from '../projects/project.entity';
-import { ProjectMember } from '../projects/project-member.entity';
-import { Activity } from '../activities/activity.entity';
 
 @Entity('users')
 export class User {
@@ -55,13 +52,4 @@ export class User {
 
   @OneToMany(() => Task, (task) => task.creator)
   createdTasks: Task[];
-
-  @OneToMany(() => Project, (project) => project.owner)
-  ownedProjects: Project[];
-
-  @OneToMany(() => ProjectMember, (projectMember) => projectMember.user)
-  projectMemberships: ProjectMember[];
-
-  @OneToMany(() => Activity, (activity) => activity.user)
-  activities: Activity[];
 }

@@ -3,11 +3,6 @@ import { IsOptional, IsEnum, IsUUID } from 'class-validator';
 import { TaskStatus, TaskPriority } from '../../common/enums';
 
 export class QueryTaskDto {
-  @ApiPropertyOptional({ description: 'Filter by project ID' })
-  @IsOptional()
-  @IsUUID()
-  projectId?: string;
-
   @ApiPropertyOptional({
     description: 'Filter by status',
     enum: TaskStatus,

@@ -45,25 +45,14 @@ export class TasksController {
     description: 'Task created successfully',
     type: TaskResponseDto,
   })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid input or assignee not a member',
-  })
+  @ApiResponse({ status: 400, description: 'Invalid input' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - no access to project' })
-  @ApiResponse({ status: 404, description: 'Project not found' })
   create(@Body() createTaskDto: CreateTaskDto, @CurrentUser() user: User) {
     return this.tasksService.create(createTaskDto, user.id);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all tasks with optional filters' })
-  @ApiQuery({
-    name: 'projectId',
-    required: false,
-    description: 'Filter by project',
-    type: 'string',
-  })
   @ApiQuery({
     name: 'status',
     required: false,
@@ -82,12 +71,6 @@ export class TasksController {
     description: 'Filter by assignee',
     type: 'string',
   })
-  @ApiQuery({
-    name: 'creatorId',
-    required: false,
-    description: 'Filter by creator',
-    type: 'string',
-  })
   @ApiResponse({
     status: 200,
     description: 'Return tasks',
@@ -96,24 +79,6 @@ export class TasksController {
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   findAll(@Query() queryDto: QueryTaskDto, @CurrentUser() user: User) {
     return this.tasksService.findAll(queryDto, user.id);
-  }
-
-  @Get('project/:projectId')
-  @ApiOperation({ summary: 'Get all tasks for a specific project' })
-  @ApiParam({ name: 'projectId', description: 'Project UUID', type: 'string' })
-  @ApiResponse({
-    status: 200,
-    description: 'Return project tasks',
-    type: [TaskResponseDto],
-  })
-  @ApiResponse({ status: 400, description: 'Invalid UUID' })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - no access to project' })
-  findByProject(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
-    @CurrentUser() user: User,
-  ) {
-    return this.tasksService.findByProject(projectId, user.id);
   }
 
   @Get(':id')
@@ -141,10 +106,7 @@ export class TasksController {
     description: 'Task updated successfully',
     type: TaskResponseDto,
   })
-  @ApiResponse({
-    status: 400,
-    description: 'Invalid input or assignee not a member',
-  })
+  @ApiResponse({ status: 400, description: 'Invalid input' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 403, description: 'Forbidden - no access to task' })
   @ApiResponse({ status: 404, description: 'Task not found' })
@@ -203,7 +165,6 @@ export class TasksController {
     description: 'Task assigned successfully',
     type: TaskResponseDto,
   })
-  @ApiResponse({ status: 400, description: 'Assignee not a project member' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 403, description: 'Forbidden - no access to task' })
   @ApiResponse({ status: 404, description: 'Task not found' })

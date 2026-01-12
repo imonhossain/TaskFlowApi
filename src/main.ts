@@ -20,9 +20,7 @@ async function bootstrap() {
     .addBearerAuth()
     .addTag('auth')
     .addTag('users')
-    .addTag('projects')
     .addTag('tasks')
-    .addTag('activities')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
