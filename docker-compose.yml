@@ -1,24 +1,4 @@
-version: '3.8'
-
 services:
-  taskflow-api:
-    container_name: taskflow-api
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: always
-    ports:
-      - '3000:3000'
-    environment:
-      DB_HOST: taskflow-database
-      DB_PORT: 5432
-      DB_USERNAME: postgres
-      DB_PASSWORD: password
-      DB_DATABASE: taskflow
-      PORT: 3000
-    depends_on:
-      - taskflow-database
-
   taskflow-database:
     container_name: taskflow-database
     image: postgres:16-alpine
