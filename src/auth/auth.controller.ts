@@ -3,6 +3,8 @@ import {
   Post,
   Body,
   Get,
+  Req,
+  Res,
   HttpCode,
   HttpStatus,
   UseGuards,
@@ -11,14 +13,14 @@ import {
   ApiTags,
   ApiOperation,
   ApiResponse,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiBody,
 } from '@nestjs/swagger';
-import { AuthService, AuthResponse } from './auth.service';
+import * as express from 'express';
+import { AuthService } from './auth.service';
 import {
   LoginDto,
   RegisterDto,
-  RefreshTokenDto,
   AuthResponseDto,
   LogoutResponseDto,
 } from './dto';
@@ -27,6 +29,7 @@ import { CurrentUser } from './decorators/current-user.decorator';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { User } from '../users/user.entity';
 import { UserResponseDto } from '../users/dto';
+import { setAuthCookies, clearAuthCookies } from './utils/cookie.utils';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -44,8 +47,14 @@ export class AuthController {
   })
   @ApiResponse({ status: 400, description: 'Bad request - validation error' })
   @ApiResponse({ status: 409, description: 'Conflict - email already exists' })
-  register(@Body() registerDto: RegisterDto): Promise<AuthResponse> {
-    return this.authService.register(registerDto);
+  async register(
+    @Body() registerDto: RegisterDto,
+    @Res({ passthrough: true }) res: express.Response,
+  ): Promise<{ user: Omit<User, 'password'> }> {
+    const { accessToken, refreshToken, user } =
+      await this.authService.register(registerDto);
+    setAuthCookies(res, accessToken, refreshToken);
+    return { user };
   }
 
   @Public()
@@ -62,15 +71,20 @@ export class AuthController {
     status: 401,
     description: 'Unauthorized - invalid credentials',
   })
-  login(@Body() loginDto: LoginDto): Promise<AuthResponse> {
-    return this.authService.login(loginDto);
+  async login(
+    @Body() loginDto: LoginDto,
+    @Res({ passthrough: true }) res: express.Response,
+  ): Promise<{ user: Omit<User, 'password'> }> {
+    const { accessToken, refreshToken, user } =
+      await this.authService.login(loginDto);
+    setAuthCookies(res, accessToken, refreshToken);
+    return { user };
   }
 
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refresh access token' })
-  @ApiBody({ type: RefreshTokenDto })
   @ApiResponse({
     status: 200,
     description: 'Tokens refreshed successfully',
@@ -80,15 +94,20 @@ export class AuthController {
     status: 401,
     description: 'Unauthorized - invalid refresh token',
   })
-  refreshTokens(
-    @Body() refreshTokenDto: RefreshTokenDto,
-  ): Promise<AuthResponse> {
-    return this.authService.refreshTokens(refreshTokenDto);
+  async refreshTokens(
+    @Req() req: express.Request,
+    @Res({ passthrough: true }) res: express.Response,
+  ): Promise<{ user: Omit<User, 'password'> }> {
+    const refreshToken = req.cookies?.refresh_token;
+    const { accessToken, refreshToken: newRefreshToken, user } =
+      await this.authService.refreshTokens(refreshToken);
+    setAuthCookies(res, accessToken, newRefreshToken);
+    return { user };
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('me')
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Get current user profile' })
   @ApiResponse({
     status: 200,
@@ -103,7 +122,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  @ApiBearerAuth()
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Logout user' })
   @ApiResponse({
     status: 200,
@@ -111,7 +130,8 @@ export class AuthController {
     type: LogoutResponseDto,
   })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  logout(): { message: string } {
+  logout(@Res({ passthrough: true }) res: express.Response): { message: string } {
+    clearAuthCookies(res);
     return { message: 'Logged out successfully' };
   }
 }

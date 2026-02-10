@@ -7,7 +7,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
-import { LoginDto, RegisterDto, RefreshTokenDto } from './dto';
+import { LoginDto, RegisterDto } from './dto';
 import { User } from '../users/user.entity';
 import { JwtPayload } from './strategies/jwt.strategy';
 
@@ -76,17 +76,18 @@ export class AuthService {
     return user;
   }
 
-  async refreshTokens(refreshTokenDto: RefreshTokenDto): Promise<AuthResponse> {
+  async refreshTokens(refreshToken: string): Promise<AuthResponse> {
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token not provided');
+    }
+
     try {
-      const payload = this.jwtService.verify<JwtPayload>(
-        refreshTokenDto.refreshToken,
-        {
-          secret: this.configService.get<string>(
-            'JWT_REFRESH_SECRET',
-            'your-refresh-secret-key',
-          ),
-        },
-      );
+      const payload = this.jwtService.verify<JwtPayload>(refreshToken, {
+        secret: this.configService.get<string>(
+          'JWT_REFRESH_SECRET',
+          'your-refresh-secret-key',
+        ),
+      });
 
       const user = await this.usersService.findOne(payload.sub);
 
